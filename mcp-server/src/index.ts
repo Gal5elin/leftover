@@ -1,9 +1,9 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { ApiClient, readConfig } from './api-client.js';
+import { ApiClient } from './api-client.js';
 import { createServer } from './server.js';
 
 try {
-  await createServer(new ApiClient(readConfig())).connect(new StdioServerTransport());
+  await createServer(new ApiClient()).connect(new StdioServerTransport());
 } catch {
   // stdout is reserved for MCP; never log credentials or raw exception objects.
   console.error(

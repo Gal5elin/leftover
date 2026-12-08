@@ -18,7 +18,9 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
   });
   if (!parsed.success) {
     // Never print Zod input values, passwords or tokens.
-    throw new Error('Nastavi LEFTOVER_API_URL, LEFTOVER_AGENT_EMAIL in LEFTOVER_AGENT_PASSWORD.');
+    throw new BackendError(
+      'Nastavi LEFTOVER_API_URL, LEFTOVER_AGENT_EMAIL in LEFTOVER_AGENT_PASSWORD. Za prijavo uporabi e-pošto, ne prikaznega imena.',
+    );
   }
   return parsed.data;
 }
@@ -29,7 +31,7 @@ export class ApiClient {
   private token?: string;
 
   constructor(
-    private readonly config: ApiConfig,
+    private config?: ApiConfig,
     private readonly fetcher: typeof fetch = fetch,
   ) {}
 
@@ -39,6 +41,7 @@ export class ApiClient {
     body?: unknown,
     token?: string,
   ): Promise<Response> {
+    this.config ??= readConfig();
     try {
       return await this.fetcher(`${this.config.LEFTOVER_API_URL.replace(/\/$/, '')}/${path}`, {
         method,
@@ -56,6 +59,7 @@ export class ApiClient {
   }
 
   private async login(): Promise<void> {
+    this.config ??= readConfig();
     const response = await this.send('auth/login', 'POST', {
       email: this.config.LEFTOVER_AGENT_EMAIL,
       password: this.config.LEFTOVER_AGENT_PASSWORD,

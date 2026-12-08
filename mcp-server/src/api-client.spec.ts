@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient, readConfig } from './api-client.js';
 
 const config = {
@@ -7,6 +7,8 @@ const config = {
   LEFTOVER_AGENT_PASSWORD: 'synthetic-password',
 };
 const login = () => Response.json({ accessToken: 'synthetic-token' });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('configuration', () => {
   it('uses the local backend by default', () => {
@@ -28,6 +30,28 @@ describe('configuration', () => {
 });
 
 describe('backend client', () => {
+  it('loads environment credentials only on the first API call', async () => {
+    vi.stubEnv('LEFTOVER_API_URL', config.LEFTOVER_API_URL);
+    vi.stubEnv('LEFTOVER_AGENT_EMAIL', config.LEFTOVER_AGENT_EMAIL);
+    vi.stubEnv('LEFTOVER_AGENT_PASSWORD', config.LEFTOVER_AGENT_PASSWORD);
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(login())
+      .mockResolvedValueOnce(Response.json([]));
+    const api = new ApiClient(undefined, fetcher);
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(await api.request('households')).toEqual([]);
+  });
+
+  it('reports missing environment settings without attempting login', async () => {
+    vi.stubEnv('LEFTOVER_AGENT_EMAIL', undefined);
+    vi.stubEnv('LEFTOVER_AGENT_PASSWORD', undefined);
+    const fetcher = vi.fn<typeof fetch>();
+    await expect(new ApiClient(undefined, fetcher).request('households')).rejects.toThrow(
+      'Za prijavo uporabi e-pošto',
+    );
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it('logs in once, forwards the JWT and writes through the existing API', async () => {
     const fetcher = vi
       .fn<typeof fetch>()

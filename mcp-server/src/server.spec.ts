@@ -14,12 +14,16 @@ const food = {
   expirationDate: '2026-12-10',
 };
 const sessions: { client: Client; server: ReturnType<typeof createServer> }[] = [];
-async function setup() {
-  const api = new ApiClient({
-    LEFTOVER_API_URL: 'http://localhost:3000',
-    LEFTOVER_AGENT_EMAIL: 'agent@example.com',
-    LEFTOVER_AGENT_PASSWORD: 'synthetic-password',
-  });
+async function setup(configured = true) {
+  const api = new ApiClient(
+    configured
+      ? {
+          LEFTOVER_API_URL: 'http://localhost:3000',
+          LEFTOVER_AGENT_EMAIL: 'agent@example.com',
+          LEFTOVER_AGENT_PASSWORD: 'synthetic-password',
+        }
+      : undefined,
+  );
   const request = vi.spyOn(api, 'request').mockResolvedValue([]);
   const server = createServer(api);
   const client = new Client({ name: 'test', version: '1.0.0' });
@@ -30,6 +34,7 @@ async function setup() {
   return { client, request };
 }
 afterEach(async () => {
+  vi.unstubAllEnvs();
   await Promise.all(
     sessions.splice(0).map(async ({ client, server }) => {
       await client.close();
@@ -39,6 +44,18 @@ afterEach(async () => {
 });
 
 describe('MCP protocol', () => {
+  it('starts and exposes tools and resources even before credentials are configured', async () => {
+    vi.stubEnv('LEFTOVER_AGENT_EMAIL', undefined);
+    vi.stubEnv('LEFTOVER_AGENT_PASSWORD', undefined);
+    const { client, request } = await setup(false);
+    request.mockRestore();
+    expect((await client.listTools()).tools).toHaveLength(3);
+    expect((await client.readResource({ uri: 'leftover://data-model' })).contents).toHaveLength(1);
+    expect(await client.callTool({ name: 'list_households', arguments: {} })).toMatchObject({
+      isError: true,
+      content: [{ text: expect.stringContaining('LEFTOVER_AGENT_EMAIL') }],
+    });
+  });
   it('lists three tools with descriptions, schemas and write annotations', async () => {
     const { client } = await setup();
     const { tools } = await client.listTools();

@@ -31,8 +31,20 @@ Je del pnpm workspace. Potrebuje Node.js 24 in pnpm 11.9.0.
    export LEFTOVER_AGENT_EMAIL LEFTOVER_AGENT_PASSWORD
    ```
 
+   Za **fish** namesto zgornjega Bash primera uporabi:
+
+   ```fish
+   set -gx LEFTOVER_API_URL http://localhost:3000
+   read -P 'E-pošta računa agenta: ' LEFTOVER_AGENT_EMAIL
+   read -s -P 'Geslo računa agenta: ' LEFTOVER_AGENT_PASSWORD
+   set -gx LEFTOVER_AGENT_EMAIL "$LEFTOVER_AGENT_EMAIL"
+   set -gx LEFTOVER_AGENT_PASSWORD "$LEFTOVER_AGENT_PASSWORD"
+   ```
+
    `LEFTOVER_API_URL` je neobvezen (privzeto `http://localhost:3000`).
-   E-pošta in geslo sta obvezna. Strežnik se prijavi z `POST /auth/login`,
+   E-pošta in geslo sta obvezna za API klice. Seznam orodij in vir sta na voljo
+   tudi brez njiju; ob manjkajočih nastavitvah orodje vrne razumljivo napako.
+   Strežnik se ob prvem API klicu prijavi z `POST /auth/login`,
    JWT ohrani samo v pomnilniku in ga ob HTTP 401 enkrat obnovi. Napake in
    izhodi ne izpisujejo poverilnic ali žetonov.
 
@@ -113,3 +125,15 @@ aplikacijo. Dejanski račun in gospodinjstvo preveri zgornji agentov primer.
 
 - [Uradni TypeScript SDK v1](https://ts.sdk.modelcontextprotocol.io/server)
 - [Codex MCP konfiguracija](https://developers.openai.com/codex/mcp/)
+
+## Če `/mcp` pokaže `failed (0 tools)`
+
+Iz korena projekta zaženi `pnpm --filter leftover-mcp build` in nato znova
+zaženi Codex iz istega terminala. Preveri, da obstaja `mcp-server/dist/index.js`.
+Za neposreden pregled zagona uporabi `node mcp-server/dist/index.js`: brez
+napake mora čakati na vhodna MCP sporočila (prekini s Ctrl+C).
+
+Prijava v backend ni del inicializacije MCP. Manjkajoča e-pošta ali geslo se
+pokažeta kot napaka ob API klicu, ne kot prazni seznam orodij. Za prijavo vnesi
+registrirano e-pošto računa, ne imena `codex`. Okolje mora podedovati nova seja;
+v že odprti seji se spremenljivke iz drugega terminala ne pojavijo samodejno.

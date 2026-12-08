@@ -65,3 +65,18 @@ repozitorij. Dodana sta pot do MCP ter pravilo, naj se pravi API prikaz jasno
 loči od sintetičnih testov. Uporabljen je skill `openai-docs` za preverjanje
 projektne MCP konfiguracije; API in frontend skilla nista potrebna, ker backend
 in uporabniški vmesnik ostaneta nespremenjena.
+
+## Popravek zagona po uporabnikovem pregledu
+
+Uporabnik uporablja fish in je v `/mcp` opazil `failed (0 tools)`. Prvotna
+izvedba je že ob inicializaciji zahtevala veljavno e-pošto in geslo. Nastavitve
+zdaj preverimo šele ob prvem API klicu; katalog orodij in vir delujeta tudi brez
+poverilnic. Napaka API jasno zahteva registrirano e-pošto namesto prikaznega
+imena. README vsebuje fish ukaze in diagnostiko zagona.
+
+Dodani so trije regresijski testi (skupaj 29 MCP oziroma 102 v projektu).
+Ponovljena `pnpm lint` in `pnpm test:cov` uspeta, prav tako ločena gradnja MCP.
+Zgrajeni strežnik je prek dejanskega stdio brez prijavnih podatkov uspešno
+vrnil tri orodja; `list_households` je vrnil varno konfiguracijsko napako brez
+poskusa prijave. Običajna gradnja in pakiranje ostajata blokirana z že opisanima
+napakama dovoljenj. Pravi prikaz v uporabnikovi novi seji Codexa še čaka.
