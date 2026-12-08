@@ -12,7 +12,7 @@ import {
   PlannedMealRepository,
 } from '../repository/planned-meal.repository.js';
 import { ShoppingItemService } from '../../shopping-item/services/shopping-item.service.js';
-import { buildStock, type Stock } from '../utils/stock.js';
+import { buildStock, subtractStock, type Stock } from '../utils/stock.js';
 
 @Injectable()
 export class PlannedMealService {
@@ -26,7 +26,19 @@ export class PlannedMealService {
       this.plannedMealRepository.findOfHousehold(householdId),
       this.getStock(householdId),
     ]);
-    return meals.map((meal) => toPlannedMealResponse(meal, stock));
+    return meals.map((meal) =>
+      toPlannedMealResponse(
+        meal,
+        subtractStock(
+          stock,
+          buildStock(
+            meals
+              .filter((other) => !other.completed && other.id !== meal.id)
+              .flatMap((other) => other.ingredients ?? []),
+          ),
+        ),
+      ),
+    );
   }
 
   async createPlannedMeal(
@@ -38,7 +50,7 @@ export class PlannedMealService {
       ingredients.map(toIngredientData),
     );
     await this.shoppingItemService.syncMissingIngredients(householdId);
-    return toPlannedMealResponse(meal, await this.getStock(householdId));
+    return (await this.getPlannedMeals(householdId)).find((entry) => entry.id === meal.id)!;
   }
 
   async completePlannedMeal(
@@ -50,7 +62,7 @@ export class PlannedMealService {
       'Planned meal is already completed',
     );
     await this.shoppingItemService.syncMissingIngredients(householdId);
-    return toPlannedMealResponse(meal, await this.getStock(householdId));
+    return (await this.getPlannedMeals(householdId)).find((entry) => entry.id === meal.id)!;
   }
 
   async updatePlannedMeal(
@@ -72,7 +84,7 @@ export class PlannedMealService {
       'Completed meals cannot be changed',
     );
     await this.shoppingItemService.syncMissingIngredients(householdId);
-    return toPlannedMealResponse(meal, await this.getStock(householdId));
+    return (await this.getPlannedMeals(householdId)).find((entry) => entry.id === meal.id)!;
   }
 
   async deletePlannedMeal(householdId: string, plannedMealId: string): Promise<void> {

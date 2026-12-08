@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { type EntityManager, Not, Repository } from 'typeorm';
-import { FoodItemEntity } from '../../../../libs/db/entities/index.js';
+import { FoodItemEntity, MealIngredientEntity } from '../../../../libs/db/entities/index.js';
 import { FoodItemSort } from '../../../utils/types/food-item-sort.type.js';
 
 const LIKE_SPECIAL_CHARACTERS = /[\\%_]/g;
@@ -47,6 +47,15 @@ export class FoodItemRepository {
     }
 
     return query.addOrderBy('item.id', 'ASC').getMany();
+  }
+
+  findReservations(householdId: string): Promise<MealIngredientEntity[]> {
+    return this.foodItemRepository.manager
+      .createQueryBuilder(MealIngredientEntity, 'ingredient')
+      .innerJoin('ingredient.plannedMeal', 'meal')
+      .where('meal.householdId = :householdId', { householdId })
+      .andWhere('meal.completed = false')
+      .getMany();
   }
 
   addOrMerge(data: FoodItemData): Promise<FoodItemEntity> {

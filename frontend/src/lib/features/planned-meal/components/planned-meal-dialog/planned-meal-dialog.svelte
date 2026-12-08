@@ -254,7 +254,7 @@
                     disabled={!canSuggest}
                     onclick={() => selectSuggestion(item)}
                   >
-                    <span>{item.name} · {formatQuantity(item.quantity, item.unit)}</span>
+                    <span>{item.name} · {formatQuantity(item.availableQuantity, item.unit)}</span>
                     <span class="shrink-0 text-xs text-muted-foreground">
                       Rok {formatExpiration(item.expirationDate!, parseDate(todayForSuggestions))}
                     </span>

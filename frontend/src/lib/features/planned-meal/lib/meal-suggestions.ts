@@ -37,7 +37,7 @@ export function mealSuggestions(
   const candidates = items
     .filter(
       (item) =>
-        item.quantity > 0 &&
+        item.availableQuantity > 0 &&
         item.expirationDate !== null &&
         item.expirationDate >= date &&
         item.expirationDate <= lastDate,
@@ -76,7 +76,7 @@ export function addSuggestedIngredient(
   const ingredient = {
     key,
     name: item.name,
-    quantity: String(item.quantity).replace('.', ','),
+    quantity: String(item.availableQuantity).replace('.', ','),
     unit: item.unit,
   };
   const emptyIndex = rows.findIndex(isEmpty);

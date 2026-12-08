@@ -26,6 +26,8 @@ export interface FoodItem {
   id: string;
   name: string;
   quantity: number;
+  reservedQuantity: number;
+  availableQuantity: number;
   unit: FoodUnit;
   category: FoodCategory;
   expirationDate: string | null;

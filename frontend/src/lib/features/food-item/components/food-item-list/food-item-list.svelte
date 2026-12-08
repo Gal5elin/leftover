@@ -141,7 +141,6 @@
             {@const selected = group.key === selectedKey}
             {@const batches = group.items.length}
             {@const first = group.items[0]}
-            {@const expandable = canEdit || batches > 1}
             <li
               data-food-row={group.key}
               class={cn(
@@ -152,7 +151,7 @@
               <button
                 type="button"
                 aria-pressed={selected}
-                aria-expanded={expandable ? selected : undefined}
+                aria-expanded={selected}
                 onclick={() => onselect(group)}
                 class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
@@ -173,17 +172,15 @@
                   </span>
                 </span>
                 <ExpirationBadge status={groupExpirationStatus(group)} />
-                {#if expandable}
-                  <ChevronDownIcon
-                    class={cn(
-                      'size-4 shrink-0 text-muted-foreground transition-transform duration-200',
-                      selected && 'rotate-180',
-                    )}
-                  />
-                {/if}
+                <ChevronDownIcon
+                  class={cn(
+                    'size-4 shrink-0 text-muted-foreground transition-transform duration-200',
+                    selected && 'rotate-180',
+                  )}
+                />
               </button>
 
-              {#if selected && expandable}
+              {#if selected}
                 <ul class="mx-3 mb-2 flex flex-col border-t pt-1">
                   {#each group.items as item (item.id)}
                     <li class="relative flex min-h-9 items-center gap-3 py-0.5 pl-12 text-xs">
@@ -194,6 +191,12 @@
                       />
                       <span class="font-medium tabular-nums">
                         {formatQuantity(item.quantity, item.unit)}
+                        <span class="block text-muted-foreground">
+                          Prosto {formatQuantity(item.availableQuantity, item.unit)} · Rezervirano {formatQuantity(
+                            item.reservedQuantity,
+                            item.unit,
+                          )}
+                        </span>
                       </span>
                       <span class="flex-1 text-muted-foreground tabular-nums">
                         {item.expirationDate

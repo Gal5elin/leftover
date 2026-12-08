@@ -96,3 +96,23 @@ Moodle `.txt` z dejanskima povezavama do repozitorija in PR.
 Po dodani končni konfiguraciji so bila ponovljena vsa štiri preverjanja z Node 24.23.0
 in pnpm 11.9.0. Rezultati so shranjeni v lokalnih `/tmp/leftover-setup-*.log`;
 preverjanje konfiguracije je ponovljivo z zgoraj navedenim skriptom.
+
+## Nadaljevanje: US-09 (2026-12-08)
+
+Za prvo točko nadaljevalne naloge smo izbrali rezervacije živil. Specifikacija,
+načrt, naloge, dejanski rezultati in ročni pregled so v
+[002-stock-reservations](specs/002-stock-reservations/plan.md).
+Uporabnik je pregledal načrt in izvedbo potrdil z »ajde naredi. cim bolj simpl
+nena kompliciraj«. Delo je na veji `feat/009-stock-reservations`.
+
+Skill `add-api-endpoint` je usmeril ločitev poizvedbe v repository, izračuna v
+poslovno logiko in dokumentiranje novih odzivnih polj v Swaggerju. Skill
+`add-frontend-feature` je usmeril uporabo obstoječega prikaza zaloge in čistih
+funkcij predlogov s testi. Rezervacije računamo iz obstoječih nepripravljenih
+obrokov brez nove tabele ali migracije. Gost lahko odpre prikaz rezervacij.
+Predlogi US-10 prenesejo samo prosto količino.
+
+Dodali smo devet testov; skupaj jih uspe 73. Lint, testi s pokritostjo in gradnja
+uspejo. Pakiranje pade zaradi gostiteljskega `spawnSync git EPERM`; ročni UI
+pregled, preverjanje z Node 24 in oddaljeni CI še čakajo. Navodil in skillov ni
+bilo treba dopolniti. MCP strežnik za aplikacijo ni del tega koraka.

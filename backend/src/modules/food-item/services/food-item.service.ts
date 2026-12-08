@@ -9,6 +9,7 @@ import {
 } from '../dtos/index.js';
 import { toFoodItemResponse } from '../mappers/food-item.mapper.js';
 import { FoodItemSort } from '../../../utils/types/food-item-sort.type.js';
+import { reserveStock } from '../../planned-meal/utils/stock.js';
 import { currentIsoDate } from '../utils/expiration.js';
 import { type FoodItemChanges, FoodItemRepository } from '../repository/food-item.repository.js';
 
@@ -21,8 +22,21 @@ export class FoodItemService {
     { search, sort = FoodItemSort.ExpirationDate }: GetFoodItemsRequest,
   ): Promise<FoodItemResponse[]> {
     const items = await this.foodItemRepository.findOfHousehold(householdId, search, sort);
+    const [allItems, ingredients] = await Promise.all([
+      search
+        ? this.foodItemRepository.findOfHousehold(
+            householdId,
+            undefined,
+            FoodItemSort.ExpirationDate,
+          )
+        : Promise.resolve(items),
+      this.foodItemRepository.findReservations(householdId),
+    ]);
+    const reservations = reserveStock(allItems, ingredients);
     const today = currentIsoDate();
-    return items.map((item) => toFoodItemResponse(item, today));
+    return items.map((item) =>
+      Object.assign(toFoodItemResponse(item, today), reservations.get(item.id)),
+    );
   }
 
   async createFoodItem(
@@ -39,7 +53,7 @@ export class FoodItemService {
         expirationDate: expirationDate ?? null,
       }),
     );
-    return toFoodItemResponse(item);
+    return (await this.getFoodItems(householdId, {})).find((food) => food.id === item.id)!;
   }
 
   async updateFoodItem(
@@ -61,7 +75,7 @@ export class FoodItemService {
     if (!item) {
       throw new NotFoundException('Food item not found');
     }
-    return toFoodItemResponse(item);
+    return (await this.getFoodItems(householdId, {})).find((food) => food.id === item.id)!;
   }
 
   async deleteFoodItem(householdId: string, foodItemId: string): Promise<void> {

@@ -10,6 +10,8 @@ export function toFoodItemResponse(
     id,
     name,
     quantity: Number(quantity),
+    reservedQuantity: 0,
+    availableQuantity: Number(quantity),
     unit,
     category,
     expirationDate,

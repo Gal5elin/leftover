@@ -14,6 +14,12 @@ export class FoodItemResponse {
   @ApiProperty({ example: 1.5 })
   quantity!: number;
 
+  @ApiProperty({ example: 0.3, description: 'Količina rezervirana za nepripravljene obroke' })
+  reservedQuantity!: number;
+
+  @ApiProperty({ example: 1.2, description: 'Prosta količina za nove obroke' })
+  availableQuantity!: number;
+
   @ApiProperty({ enum: FoodUnit, example: FoodUnit.Piece })
   unit!: FoodUnit;
 

@@ -84,3 +84,37 @@ export function planConsumption(
   }
   return consumption;
 }
+
+export function subtractStock(stock: Stock, reserved: Stock): Stock {
+  return new Map(
+    [...stock].map(([key, amount]) => [key, Math.max(0, amount - (reserved.get(key) ?? 0))]),
+  );
+}
+
+export function reserveStock<T extends StockItem & { expirationDate: string | null }>(
+  items: T[],
+  ingredients: StockAmount[],
+): Map<string, { reservedQuantity: number; availableQuantity: number }> {
+  const required = buildStock(ingredients);
+  const result = new Map<string, { reservedQuantity: number; availableQuantity: number }>();
+  const ordered = [...items].sort(
+    (a, b) =>
+      (a.expirationDate ?? '9999').localeCompare(b.expirationDate ?? '9999') ||
+      a.id.localeCompare(b.id),
+  );
+  for (const item of ordered) {
+    const key = stockKey(item.name, item.unit);
+    const available = toBaseThousandths(item.quantity, item.unit);
+    const used = Math.min(available, required.get(key) ?? 0);
+    required.set(key, (required.get(key) ?? 0) - used);
+    const reservedQuantity = fromBaseThousandths(used, item.unit);
+    result.set(item.id, {
+      reservedQuantity,
+      availableQuantity: Math.max(
+        0,
+        Math.round((Number(item.quantity) - reservedQuantity) * 1000) / 1000,
+      ),
+    });
+  }
+  return result;
+}

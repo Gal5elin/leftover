@@ -13,6 +13,8 @@ const food = (overrides: Partial<FoodItem> = {}): FoodItem => ({
   id: 'a',
   name: 'Mleko',
   quantity: 0.5,
+  reservedQuantity: 0,
+  availableQuantity: overrides.quantity ?? 0.5,
   unit: 'l',
   category: 'DAIRY',
   expirationDate: date,
@@ -164,5 +166,13 @@ describe('adding a suggestion', () => {
   it('does not add an already selected food again', () => {
     const rows = [draft({ name: ' mleko ', unit: 'ml', quantity: '100' })];
     expect(addSuggestedIngredient(rows, food(), 'new', 50)).toBe(rows);
+  });
+});
+
+describe('reserved suggestions', () => {
+  it('hides fully reserved food and adds only the free amount', () => {
+    expect(mealSuggestions([food({ availableQuantity: 0 })], [], date)).toEqual([]);
+    const item = food({ reservedQuantity: 0.3, availableQuantity: 0.2 });
+    expect(addSuggestedIngredient([draft()], item, 'new', 50)[0].quantity).toBe('0,2');
   });
 });
