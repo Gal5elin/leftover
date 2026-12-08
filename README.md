@@ -169,6 +169,16 @@ Pred oddajo agent izvede preverjanja iz `AGENTS.md`; vse pushe opravi uporabnik.
 Projektna pravila veljajo za lokalni CLI; full-access zastavice in nastavitve
 trenutne aplikacije jih lahko preglasijo. Učinkovite omejitve preverimo v `/status`.
 
+## MCP za aplikacijo
+
+Lokalni strežnik v `mcp-server/` omogoča agentu prebrati gospodinjstva in zalogo
+ter dodati živilo prek obstoječega API. Uporablja uradni TypeScript SDK,
+ločeni račun agenta in poverilnice iz okolja. Vir `leftover://data-model`
+pojasni podatkovni model in pravice. Projektna konfiguracija Codexa vključuje
+strežnik `leftover`; pred zagonom ga zgradi z `pnpm --filter leftover-mcp build`.
+
+[Priprava računa, okolja in primer uporabe](mcp-server/README.md).
+
 ## Dokumentacija
 
 - [Zasnova rešitve](docs/01-zasnova-resitve.md)

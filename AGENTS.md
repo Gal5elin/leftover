@@ -17,6 +17,7 @@
 - backend/src/modules/: controller, service, repository, DTO in mapper po funkcionalnostih.
 - backend/src/utils/: skupne vloge, tipi, guardi in dekoratorji.
 - backend/libs/db/: entitete, podatkovni vir in migracije.
+- mcp-server/: lokalni aplikacijski MCP prek obstoječega API; zagon in okolje v mcp-server/README.md.
 - scripts/: priprava in preverjanje namestitve; .github/workflows/: obstoječi CI/CD.
 - .agents/skills/: ponovljiva postopka add-api-endpoint in add-frontend-feature.
 - .codex/config.toml: MCP, sandbox in formatter hook; .codex/rules/: omejitve ukazov.
@@ -51,6 +52,7 @@
 ## Varnost in oddaja
 
 - Delaj na ločeni veji, oddaja prek PR v main. Uporabnik izvaja VSE pushe.
+- Pri ustvarjanju PR izrecno nastavi ciljni repozitorij `Gal5elin/leftover` in base `main`; ne uporabi privzetega izvornega repozitorija forka.
 - Ne izvajaj git push (tudi prek MCP), force-push, merge ali produkcijske namestitve.
 - Ko je potreben push, ustavi delo in podaj uporabniku točen ukaz; nadaljuj po njegovi potrditvi.
 - Brez izrecne potrditve ne spreminjaj backend/libs/db/migrations/, .github/workflows/,
@@ -58,6 +60,7 @@
 - Uporabnik je naknadno odobril minimalno projektno konfiguracijo za izpolnitev naloge. Ohrani .codex/ majhen; globalne konfiguracije ne spreminjaj.
 - Ne beri ali izpisuj .env, zasebnih ključev, .aws/ ali drugih poverilnic. Obliko spremenljivk poišči v README.
 - Projektni MCP project_docs bere dokumentacijo v docs/ prek pripetega filesystem strežnika; nima poverilnic. V Codex so izpostavljena samo orodja za branje, seznam in iskanje.
+- Aplikacijski MCP `leftover` bere prijavne podatke ločenega računa iz okolja. Ne izpisuj poverilnic ali JWT; primer s pravim backendom loči od testov z nadomeščenim API.
 - Ne izvajaj rm -rf, git reset --hard ali drugih ukazov, ki odstranijo uporabnikovo delo.
 - Lokalni Codex CLI 0.173.0+ uporablja profil leftover: pisanje v workspace, omrežje izklopljeno, prepoved branja projektnih .env*, *.pem, *.key in imen zasebnih SSH ključev ter .aws vsebine.
 - .codex/rules/safety.rules prepoveduje neposredne push, hard reset, git clean in rm -rf/-fr ukaze. Pravila veljajo za odločitve zunaj sandboxa; niso splošen analizator skript. Ne obidi jih prek interpretorja ali drugega orodja.

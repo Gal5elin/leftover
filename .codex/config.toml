@@ -33,3 +33,12 @@ type = "command"
 command = 'node "$(git rev-parse --show-toplevel)/scripts/format-agent-changes.mjs"'
 timeout = 20
 statusMessage = "Formatting changed source files"
+
+
+# Application MCP: credentials are inherited from the launching terminal only.
+[mcp_servers.leftover]
+command = "node"
+args = ["mcp-server/dist/index.js"]
+env_vars = ["LEFTOVER_API_URL", "LEFTOVER_AGENT_EMAIL", "LEFTOVER_AGENT_PASSWORD"]
+enabled_tools = ["list_households", "list_food_items", "add_food_item"]
+startup_timeout_sec = 30
