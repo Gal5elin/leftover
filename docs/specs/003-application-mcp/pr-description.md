@@ -20,13 +20,15 @@ in ločuje sintetične teste od dokaza uporabe s pravim API.
 ## Preverjanje
 
 - `pnpm lint` in `pnpm test:cov`: uspešno, 106 testov (33 novih MCP).
-- MCP modula dosegata 100 % pokritost; obstoječi pragovi ostanejo.
+- Trije preverjani MCP moduli dosegajo 100 % pokritost; obstoječi pragovi ostanejo.
 - MCP in frontend gradnja uspeta; backend se prevede v začasni izhod.
 - Običajni `pnpm build` blokirajo dovoljenja Dockerjeve `backend/dist/libs`.
 - Zadnji `pnpm package:deploy` uspe; uporablja obstoječi izhod backenda,
   zato ne dokazuje sveže celotne gradnje.
 - Prava stdio inicializacija in seznam orodij sta preverjena s sintetičnimi podatki.
-- Dejanski prikaz z računom agenta in najmanj dvema API klicema še čaka.
+- Dejanski prikaz z računom agenta je uspel: prek MCP smo poiskali gospodinjstvo
+  `test`, preverili začetno zalogo, dodali 1 kos testnega živila in s ponovnim
+  branjem potrdili količino (štirje uspešni MCP klici).
 - Preverjanje s projektnim Node 24 in oddaljeni CI še čakata.
 
 Podrobnosti in status dokazov: `docs/specs/003-application-mcp/tasks.md`.

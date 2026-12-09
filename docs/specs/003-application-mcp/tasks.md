@@ -22,8 +22,8 @@ Odločitev: [ADR 0007](../../adr/0007-lokalni-mcp-prek-obstojecega-api.md).
 - [x] Dejanska stdio inicializacija in tools/list s sintetičnimi podatki.
 - [x] Izvedeni vsi štirje zahtevani ukazi; dejanski rezultati spodaj.
 - [x] Uporabnik je sporočil, da je ustvaril račun `codex` in gospodinjstvo `test`.
-- [ ] Uporabnik nastavi e-pošto in geslo v okolje ter zažene novo sejo agenta.
-- [ ] Dejanska agentova uporaba s pravim API: najmanj dva klica orodij in dokaz rezultatov.
+- [x] Uporabnik nastavi lokalno okolje in ponovno zažene MCP.
+- [x] Dejanska agentova uporaba s pravim API: štirje uspešni klici 2026-12-09.
 - [ ] Ponovitev običajne gradnje ter pakiranja v uporabnikovem lokalnem okolju.
 - [ ] Uporabnikov push, PR v `Gal5elin/leftover`, CI in pregled.
 - [ ] Datoteka za Moodle z dejanskima povezavama do PR.
@@ -106,3 +106,26 @@ se je ustavil ob samodejnem pnpm preverjanju namestitve; oblikovanje smo ponovil
 z `--config.verify-deps-before-run=false`, brez spreminjanja odvisnosti.
 Dejanska prijava z novo lokalno nastavitvijo še čaka
 na uporabnikovo dopolnitev `.env` in ponovni zagon MCP.
+
+## Uspešen dejanski prikaz z agentom (2026-12-09)
+
+Po ponovnem zagonu MCP je agent prek priključenega strežnika `leftover` izvedel:
+
+1. `list_households`: vrnjeno gospodinjstvo `test`, vloga agenta `OWNER`.
+2. `list_food_items` z iskanjem `MCP testno živilo`: prazen seznam pred dodajanjem.
+3. `add_food_item`: dodan 1 kos `MCP testno živilo`, kategorija `FRUIT`, brez roka uporabe.
+4. `list_food_items` z istim iskanjem: potrjena shranjena količina 1 kos,
+   prosta količina 1, rezervirana količina 0.
+
+Vsi štirje klici so uspeli prek MCP z dejanskim backendom in računom agenta.
+To ni demo s simuliranim API ali neposreden HTTP klic. Izpis klicev in odgovorov
+je v pogovoru z agentom; poverilnice in JWT niso bili izpisani. Zahteva najmanj
+dveh klicev orodij za agentovo nalogo je izpolnjena. Prejšnji neuspešni poskusi
+ostanejo dokumentirani kot zgodovina odpravljanja težav.
+
+## Povezave za oddajo
+
+- Repozitorij: https://github.com/Gal5elin/leftover
+- Funkcionalnost US-09: https://github.com/Gal5elin/leftover/pull/5
+  (združeno, preverjeno prek GitHub MCP).
+- MCP PR: nastane po uporabnikovem pushu veje `feat/application-mcp`.
