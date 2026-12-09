@@ -17,7 +17,9 @@ Za nadaljevalno nalogo potrebujemo preprosto rešitev za lokalni prikaz.
 Chosen option: "Lokalni TypeScript MCP prek stdio, prijavljen kot ločen račun
 agenta", because obstoječi API že omogoča branje gospodinjstev ter branje in
 pisanje zaloge in pri tem preveri JWT ter vloge. Uporabimo uradni SDK v1 1.32.2
-in Zod validacijo argumentov. Poverilnice pridejo iz okolja, JWT ostane v pomnilniku.
+in Zod validacijo argumentov. MCP ob zagonu iz lokalne projektne `.env` v okolje
+prenese samo tri `LEFTOVER_*` nastavitve. Vrednosti v datoteki imajo prednost
+pred starimi exporti; JWT ostane v pomnilniku.
 Backend, baza in produkcijska konfiguracija se ne spreminjajo. Agent MCP zažene
 iz projektne konfiguracije; ne dodajamo gostovanja ali nove vrste prijave.
 
@@ -25,6 +27,6 @@ iz projektne konfiguracije; ne dodajamo gostovanja ali nove vrste prijave.
 
 - Good, because poslovna pravila in preverjanje gospodinjstev ostanejo v backendu.
 - Good, because za prikaz zadoščajo obstoječi račun, lokalni backend in nova seja agenta.
-- Good, because strežnik nima dostopa do podatkovne baze ali shranjenih skrivnosti.
-- Bad, because mora uporabnik pred zagonom nastaviti okolje in imeti dosegljiv backend.
+- Good, because strežnik nima dostopa do podatkovne baze in ne izpisuje skrivnosti.
+- Bad, because mora uporabnik enkrat nastaviti lokalno `.env` in imeti dosegljiv backend.
 - Bad, because je strežnik lokalen in za oddaljeno uporabo potrebuje drugo transportno nastavitev.

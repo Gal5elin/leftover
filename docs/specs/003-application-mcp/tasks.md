@@ -80,3 +80,29 @@ Zgrajeni strežnik je prek dejanskega stdio brez prijavnih podatkov uspešno
 vrnil tri orodja; `list_households` je vrnil varno konfiguracijsko napako brez
 poskusa prijave. Običajna gradnja in pakiranje ostajata blokirana z že opisanima
 napakama dovoljenj. Pravi prikaz v uporabnikovi novi seji Codexa še čaka.
+
+## Samodejna lokalna nastavitev (2026-12-09)
+
+Po več neuspešnih poskusih prenašanja okolja iz fish je uporabnik izrecno
+zahteval, naj MCP sam naloži nastavitve iz lokalne projektne `.env`; datoteko
+uporabnik izpolni sam. Agent datoteke ni odprl ali spreminjal.
+
+`local-env.ts` z vgrajenim Node `parseEnv` prebere lokalno datoteko ob zagonu
+strežnika in demo odjemalca ter v okolje prenese samo tri `LEFTOVER_*` ključe.
+Vrednosti iz datoteke prepišejo stare izvožene vrednosti; preostale nastavitve
+ostanejo nespremenjene. Pot je določena glede na modul, zato ni odvisna od cwd.
+Če datoteke ni, ostane podprta nastavitev prek izvoženega okolja. Ne dodajamo
+odvisnosti, ne spreminjamo `.env`, primera okolja, Dockerja ali omejitev sandboxa.
+
+Štirje novi testi uporabljajo samo začasno datoteko `synthetic-settings.txt`:
+preverijo nalaganje podatkov v API prijavo, prednost pred starimi exporti,
+nespreminjanje nastavitev baze, manjkajočo datoteko in varno obravnavo napake.
+`pnpm test:cov` uspe: 106 testov (33 MCP), pokritost treh preverjanih MCP modulov
+je 100 %. `pnpm lint` in ločena gradnja MCP sta ponovljena po popravku tipa
+`parseEnv`. Običajna gradnja ostaja blokirana z dovoljenji Dockerjevega
+`backend/dist/libs`. `pnpm package:deploy` je tokrat uspel; uporablja obstoječi
+izhod backenda, zato to ne potrjuje sveže celotne gradnje. Prvi končni Prettier
+se je ustavil ob samodejnem pnpm preverjanju namestitve; oblikovanje smo ponovili
+z `--config.verify-deps-before-run=false`, brez spreminjanja odvisnosti.
+Dejanska prijava z novo lokalno nastavitvijo še čaka
+na uporabnikovo dopolnitev `.env` in ponovni zagon MCP.

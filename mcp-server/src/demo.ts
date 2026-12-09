@@ -3,10 +3,12 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { readConfig } from './api-client.js';
+import { loadLocalEnv } from './local-env.js';
 
 // A real MCP client: writes one clearly named item to the agent's test household.
 const client = new Client({ name: 'leftover-demo', version: '1.0.0' });
 try {
+  loadLocalEnv();
   const config = readConfig();
   await client.connect(
     new StdioClientTransport({

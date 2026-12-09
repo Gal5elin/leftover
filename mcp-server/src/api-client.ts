@@ -19,7 +19,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
   if (!parsed.success) {
     // Never print Zod input values, passwords or tokens.
     throw new BackendError(
-      'Nastavi LEFTOVER_API_URL, LEFTOVER_AGENT_EMAIL in LEFTOVER_AGENT_PASSWORD. Za prijavo uporabi e-pošto, ne prikaznega imena.',
+      'Nastavi LEFTOVER_API_URL, LEFTOVER_AGENT_EMAIL in LEFTOVER_AGENT_PASSWORD v lokalni projektni .env. Za prijavo uporabi e-pošto, ne prikaznega imena.',
     );
   }
   return parsed.data;

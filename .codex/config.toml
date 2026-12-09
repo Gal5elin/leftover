@@ -35,7 +35,7 @@ timeout = 20
 statusMessage = "Formatting changed source files"
 
 
-# Application MCP: credentials are inherited from the launching terminal only.
+# Application MCP loads local .env settings; exported variables are an optional fallback.
 [mcp_servers.leftover]
 command = "node"
 args = ["mcp-server/dist/index.js"]

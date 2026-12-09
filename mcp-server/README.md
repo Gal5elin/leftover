@@ -20,39 +20,32 @@ Je del pnpm workspace. Potrebuje Node.js 24 in pnpm 11.9.0.
    pnpm --filter leftover-mcp build
    ```
 
-4. V istem terminalu nastavi okolje. Geslo vneseš skrito; ne zapisuj ga v
-   ukazno zgodovino, repozitorij, pogovor ali `.codex/config.toml`:
+4. V lokalno `.env` v **korenu projekta** sam dodaj naslednje spremenljivke
+   z dejansko registrirano e-pošto in geslom računa agenta:
 
-   ```bash
-   export LEFTOVER_API_URL=http://localhost:3000
-   read -r -p 'E-pošta računa agenta: ' LEFTOVER_AGENT_EMAIL
-   read -r -s -p 'Geslo računa agenta: ' LEFTOVER_AGENT_PASSWORD
-   printf '\n'
-   export LEFTOVER_AGENT_EMAIL LEFTOVER_AGENT_PASSWORD
+   ```dotenv
+   LEFTOVER_API_URL=http://localhost:3000
+   LEFTOVER_AGENT_EMAIL=registrirana-eposta-agenta
+   LEFTOVER_AGENT_PASSWORD="geslo-agenta"
    ```
 
-   Za **fish** namesto zgornjega Bash primera uporabi:
+   MCP ob zagonu sam prebere to datoteko in v svoje okolje prenese samo tri
+   `LEFTOVER_*` nastavitve. Vrednosti iz datoteke imajo prednost pred starimi
+   exporti v terminalu; drugih nastavitev, kot so podatki baze, ne prenese.
+   Datoteka je izključena iz Gita. Agent je ne bere, ne spreminja in je ne izpisuje.
+   Ročni `export` ali `set -gx` nista potrebna, zato je postopek enak za Bash in fish.
+   Pot do `.env` je vezana na lokacijo strežnika, ne na delovni direktorij.
 
-   ```fish
-   set -gx LEFTOVER_API_URL http://localhost:3000
-   read -P 'E-pošta računa agenta: ' LEFTOVER_AGENT_EMAIL
-   read -s -P 'Geslo računa agenta: ' LEFTOVER_AGENT_PASSWORD
-   set -gx LEFTOVER_AGENT_EMAIL "$LEFTOVER_AGENT_EMAIL"
-   set -gx LEFTOVER_AGENT_PASSWORD "$LEFTOVER_AGENT_PASSWORD"
-   ```
+   `LEFTOVER_API_URL` je neobvezen (privzeto `http://localhost:3000`). Če lokalne
+   `.env` ni, strežnik še vedno podpira neposredno nastavljene okoljske spremenljivke.
+   E-pošta in geslo sta obvezna šele za API klice; katalog orodij in vir sta na
+   voljo tudi brez njiju. Strežnik se prijavi z `POST /auth/login`, JWT hrani
+   samo v pomnilniku in ga ob HTTP 401 enkrat obnovi.
 
-   `LEFTOVER_API_URL` je neobvezen (privzeto `http://localhost:3000`).
-   E-pošta in geslo sta obvezna za API klice. Seznam orodij in vir sta na voljo
-   tudi brez njiju; ob manjkajočih nastavitvah orodje vrne razumljivo napako.
-   Strežnik se ob prvem API klicu prijavi z `POST /auth/login`,
-   JWT ohrani samo v pomnilniku in ga ob HTTP 401 enkrat obnovi. Napake in
-   izhodi ne izpisujejo poverilnic ali žetonov.
-
-5. Iz istega terminala v korenu projekta zaženi `codex`. Projektna
-   `.codex/config.toml` vsebuje strežnik `leftover` z `command = "node"`,
-   `args = ["mcp-server/dist/index.js"]` in seznamom imen `env_vars`.
-   Prek `/mcp` preveri povezavo. Že odprto sejo ponovno zaženi iz tega terminala,
-   da podeduje nastavljene spremenljivke.
+5. Iz korena projekta zaženi `codex` in prek `/mcp` preveri povezavo `leftover`.
+   Projektna `.codex/config.toml` že vsebuje ukaz za zagon. Po spremembi `.env`
+   ponovno zaženi Codex, da MCP naloži nove nastavitve. Poverilnic ni treba
+   vpisovati v konfiguracijo Codexa ali v pogovor.
 
 Za samostojen zagon uporabi `pnpm --filter leftover-mcp start`. Strežnik čaka
 na MCP sporočila na stdin; ni spletna stran. Na stdout piše samo MCP protokol.
@@ -135,5 +128,6 @@ napake mora čakati na vhodna MCP sporočila (prekini s Ctrl+C).
 
 Prijava v backend ni del inicializacije MCP. Manjkajoča e-pošta ali geslo se
 pokažeta kot napaka ob API klicu, ne kot prazni seznam orodij. Za prijavo vnesi
-registrirano e-pošto računa, ne imena `codex`. Okolje mora podedovati nova seja;
-v že odprti seji se spremenljivke iz drugega terminala ne pojavijo samodejno.
+registrirano e-pošto računa, ne imena `codex`. Nastavitve vnesi v lokalno
+projektno `.env`, nato ponovno zaženi Codex. Če prejšnja seja uporablja stare
+exporte, jih bodo nastavitve iz datoteke ob novem zagonu prepisale.

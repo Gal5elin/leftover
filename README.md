@@ -173,7 +173,8 @@ trenutne aplikacije jih lahko preglasijo. Učinkovite omejitve preverimo v `/sta
 
 Lokalni strežnik v `mcp-server/` omogoča agentu prebrati gospodinjstva in zalogo
 ter dodati živilo prek obstoječega API. Uporablja uradni TypeScript SDK,
-ločeni račun agenta in poverilnice iz okolja. Vir `leftover://data-model`
+ločeni račun agenta in poverilnice iz okolja, ki jih ob zagonu samodejno naloži
+iz lokalne `.env` (brez ročnih exportov). Vir `leftover://data-model`
 pojasni podatkovni model in pravice. Projektna konfiguracija Codexa vključuje
 strežnik `leftover`; pred zagonom ga zgradi z `pnpm --filter leftover-mcp build`.
 
